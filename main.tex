@@ -1,0 +1,47 @@
+\documentclass{book}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\title{Electrical and Computer Engineering Notes}
+\author{Srikrishnaa Vadivel}
+\date{}
+\begin{document}
+\maketitle
+\tableofcontents
+
+\chapter{Signals and Systems}
+A continuous-time LTI system satisfies
+\[
+  y(t)=\int_{-\infty}^{\infty}h(\tau)x(t-\tau)d\tau,\qquad
+  Y(\omega)=H(\omega)X(\omega).
+\]
+Sampling with period $T_s$ maps $x(t)$ to $x[n]=x(nT_s)$ and requires a
+bandlimit below $\pi/T_s$ to avoid aliasing. A discrete FIR filter computes
+$y[n]=\sum_{k=0}^{K-1}b_kx[n-k]$.
+
+\chapter{Digital Logic}
+Synchronous RTL separates combinational next-state logic from clocked state:
+\[
+  q^{+}=f(q,x),\qquad y=g(q,x).
+\]
+Setup and hold constraints require
+$T_{clk}\ge t_{cq}+t_{comb}+t_{setup}+t_{skew}$ and stable data around the
+clock edge. Test benches should provide reset, clock, directed tests, and
+self-checking assertions.
+
+\chapter{Computer Architecture}
+A single-cycle MIPS-style processor uses instruction fetch, decode, register
+read, ALU, memory access, and writeback in one long combinational path. A small
+portfolio core should support arithmetic, load/store, branch, and jump
+instructions with visible waveforms. Matrix multiply accelerators expose the
+same design issues at smaller scale: data reuse, accumulator width, memory
+bandwidth, and valid/ready control.
+
+\chapter{Embedded Systems}
+Embedded firmware turns sensor timing, interrupt latency, and bus protocols
+into deterministic software. A practical sensor logger has ADC or digital bus
+drivers, a timestamp source, DMA or interrupt-based capture, calibration, and a
+host protocol for streaming or flash readout.
+
+\end{document}
