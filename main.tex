@@ -1,47 +1,412 @@
-\documentclass{book}
-\usepackage{amsmath,amssymb}
-\usepackage[margin=1in]{geometry}
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{mathtools}
+\usepackage{physics}
+\usepackage{bm}
 \usepackage{hyperref}
-\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
-\title{Electrical and Computer Engineering Notes}
+\usepackage{xcolor}
+
+\hypersetup{
+colorlinks=true,
+linkcolor=blue,
+urlcolor=blue,
+citecolor=blue
+}
+
+\setcounter{tocdepth}{2}
+
+\title{Electrical Engineering Theory Compendium}
 \author{Srikrishnaa Vadivel}
 \date{}
+
+\newcommand{\Lag}{\mathcal{L}}
+\newcommand{\Ham}{\mathcal{H}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\bk}{\mathbf{k}}
+\newcommand{\bq}{\mathbf{q}}
+\newcommand{\br}{\mathbf{r}}
+
 \begin{document}
+
 \maketitle
 \tableofcontents
 
-\chapter{Signals and Systems}
-A continuous-time LTI system satisfies
+\section{Orientation}
+This note organizes electrical engineering from first principles rather than as
+a list of unrelated formulas. The central idea is that materials, devices, and
+signals inherit their structure from a hierarchy of physical models: classical
+mechanics and electromagnetism, statistical and quantum mechanics, many-body
+Hamiltonians, condensed-matter approximations, semiconductor transport, and
+finally circuit and optoelectronic device equations.
+
+\section{A Parent Hamiltonian for Materials and Devices}
+\subsection{Microscopic Starting Point}
+An electrical engineering theory stack begins with electrons, nuclei, fields,
+and collective excitations. A schematic parent Hamiltonian is
 \[
-  y(t)=\int_{-\infty}^{\infty}h(\tau)x(t-\tau)d\tau,\qquad
-  Y(\omega)=H(\omega)X(\omega).
+\boxed{
+H=T_e+T_n+V_{ee}+V_{nn}+V_{en}+\omega \bar d d+g \bar c c D,
+}
+\qquad
+D=d+\bar d.
 \]
-Sampling with period $T_s$ maps $x(t)$ to $x[n]=x(nT_s)$ and requires a
-bandlimit below $\pi/T_s$ to avoid aliasing. A discrete FIR filter computes
-$y[n]=\sum_{k=0}^{K-1}b_kx[n-k]$.
+Here $T_e$ and $T_n$ denote the electronic and nuclear kinetic energies,
+$V_{ee}$, $V_{nn}$, and $V_{en}$ are Coulomb interactions, and the remaining
+terms model bosonic modes and their coupling to matter.
 
-\chapter{Digital Logic}
-Synchronous RTL separates combinational next-state logic from clocked state:
+\subsection{Hierarchy of Approximations}
+This Hamiltonian is not usually solved directly. Instead, one builds controlled
+reductions:
 \[
-  q^{+}=f(q,x),\qquad y=g(q,x).
+\begin{aligned}
+\text{microscopic Hamiltonian}
+&\rightarrow
+\text{Born--Oppenheimer}
+\rightarrow
+\text{band structure}
+\\
+&\rightarrow
+\text{effective transport models}
+\rightarrow
+\text{device equations}.
+\end{aligned}
 \]
-Setup and hold constraints require
-$T_{clk}\ge t_{cq}+t_{comb}+t_{setup}+t_{skew}$ and stable data around the
-clock edge. Test benches should provide reset, clock, directed tests, and
-self-checking assertions.
+Along the way appear tight-binding models, Hubbard and Holstein Hamiltonians,
+phonon and exciton models, and drift--diffusion equations for engineering
+devices. The purpose of this compendium is to keep those layers connected.
 
-\chapter{Computer Architecture}
-A single-cycle MIPS-style processor uses instruction fetch, decode, register
-read, ALU, memory access, and writeback in one long combinational path. A small
-portfolio core should support arithmetic, load/store, branch, and jump
-instructions with visible waveforms. Matrix multiply accelerators expose the
-same design issues at smaller scale: data reuse, accumulator width, memory
-bandwidth, and valid/ready control.
+\section{Electromagnetic Foundations}
+\subsection{Maxwell's Equations}
+Electrical engineering is grounded in the electromagnetic field equations
+\[
+\nabla\cdot \mathbf{D}=\rho,
+\qquad
+\nabla\cdot \mathbf{B}=0,
+\]
+\[
+\nabla\times \mathbf{E}=-\partial_t \mathbf{B},
+\qquad
+\nabla\times \mathbf{H}=\mathbf{J}+\partial_t \mathbf{D}.
+\]
+Constitutive relations close the model:
+\[
+\mathbf{D}=\varepsilon \mathbf{E},
+\qquad
+\mathbf{B}=\mu \mathbf{H},
+\qquad
+\mathbf{J}=\sigma \mathbf{E}.
+\]
+These equations describe wave propagation, screening, energy flow, and the
+quasistatic limits used in interconnects, capacitors, inductors, and antennas.
 
-\chapter{Embedded Systems}
-Embedded firmware turns sensor timing, interrupt latency, and bus protocols
-into deterministic software. A practical sensor logger has ADC or digital bus
-drivers, a timestamp source, DMA or interrupt-based capture, calibration, and a
-host protocol for streaming or flash readout.
+\subsection{Electromagnetic Potentials and Energy}
+In potential form,
+\[
+\mathbf{B}=\nabla\times \mathbf{A},
+\qquad
+\mathbf{E}=-\nabla \phi-\partial_t \mathbf{A}.
+\]
+The field energy density is
+\[
+u_{\mathrm{em}}
+=
+\frac12\left(\mathbf{E}\cdot\mathbf{D}+\mathbf{B}\cdot\mathbf{H}\right),
+\]
+and the Poynting vector is
+\[
+\mathbf{S}=\mathbf{E}\times \mathbf{H}.
+\]
+These quantities explain how energy is stored and transported in physical
+circuits, waveguides, optical media, and semiconductor structures.
+
+\section{Statistical and Quantum Foundations}
+\subsection{Statistical Mechanics}
+Macroscopic observables emerge from ensembles. The canonical partition function
+is
+\[
+Z(\beta)=\Tr \ee^{-\beta H},
+\qquad
+\beta=\frac{1}{k_B T}.
+\]
+Thermodynamic quantities follow from
+\[
+F=-k_B T \log Z,
+\qquad
+U=-\pdv{}{\beta}\log Z.
+\]
+This framework controls carrier statistics, phonon occupation, thermal noise,
+and equilibrium populations in semiconductors and optical media.
+
+\subsection{Quantum Mechanics}
+The state vector evolves by Schr\"odinger's equation
+\[
+\ii \hbar \pdv{}{t}\ket{\psi}=H\ket{\psi}.
+\]
+Observables are represented by operators, with expectation values
+\[
+\expval{A}=\bra{\psi}A\ket{\psi}.
+\]
+In position space,
+\[
+\left[
+-\frac{\hbar^2}{2m}\nabla^2+V(\br)
+\right]\psi(\br)=E\psi(\br).
+\]
+This eigenvalue problem becomes the entry point for band theory, bound states,
+tunneling, and quantum confinement.
+
+\subsection{Second Quantization}
+For many-particle systems, the natural language is operator-valued creation and
+annihilation maps. A generic fermionic Hamiltonian takes the form
+\[
+H
+=
+\sum_{ij} t_{ij} c_i^\dagger c_j
++
+\frac12 \sum_{ijkl} V_{ijkl}
+c_i^\dagger c_j^\dagger c_l c_k.
+\]
+This separates single-particle structure from interactions and leads directly
+to many-body perturbation theory, Green's functions, and effective quasiparticle
+descriptions.
+
+\section{Electronic Structure and Many-Body Models}
+\subsection{Periodic Solids and Band Structure}
+In a crystal, Bloch's theorem gives wavefunctions of the form
+\[
+\psi_{n\bk}(\br)=\ee^{\ii \bk\cdot \br}u_{n\bk}(\br).
+\]
+The associated band energies $E_n(\bk)$ determine effective masses, density of
+states, optical transitions, and transport coefficients. Near a band extremum,
+\[
+E(\bk)\approx E_0+\frac{\hbar^2}{2}\bk^\top m^{*-1}\bk.
+\]
+This is the bridge from atomistic structure to compact carrier models.
+
+\subsection{Density Functional and Quasiparticle Ideas}
+Electronic structure is often reduced through a one-body effective problem:
+\[
+\left[
+-\frac{\hbar^2}{2m}\nabla^2
++V_{\mathrm{ext}}
++V_H[n]
++V_{xc}[n]
+\right]
+\phi_i
+=
+\varepsilon_i \phi_i.
+\]
+Here the density is
+\[
+n(\br)=\sum_i f_i \abs{\phi_i(\br)}^2.
+\]
+This step explains why practical engineering models can start from effective
+bands and dielectric functions without explicitly tracking every many-body
+degree of freedom.
+
+\subsection{Phonons, Excitons, and Couplings}
+Lattice vibrations are quantized as phonons with Hamiltonian
+\[
+H_{\mathrm{ph}}
+=
+\sum_{\bq,\nu}
+\hbar \omega_{\bq \nu}
+\left(
+b_{\bq \nu}^\dagger b_{\bq \nu}
++\frac12
+\right).
+\]
+Electron--phonon coupling can be written schematically as
+\[
+H_{e\text{-}ph}
+=
+\sum_{k,q} g_{kq}
+c_{k+q}^\dagger c_k
+\left(
+b_q+b_{-q}^\dagger
+\right).
+\]
+Excitons arise as bound electron--hole pairs, while polarons describe charge
+carriers dressed by lattice response. These collective descriptions matter for
+mobility, optical absorption, light emission, and device speed.
+
+\section{Optics and Semiconductor Physics}
+\subsection{Optical Response}
+In linear response, polarization is modeled as
+\[
+\mathbf{P}(\omega)=\varepsilon_0 \chi(\omega)\mathbf{E}(\omega),
+\]
+so the dielectric function becomes
+\[
+\varepsilon(\omega)=1+\chi(\omega).
+\]
+This determines absorption, refraction, gain, and dispersion. In
+semiconductors, optical transitions are governed by matrix elements between
+valence and conduction states and are reshaped by excitonic effects.
+
+\subsection{Carrier Statistics}
+Carrier occupations follow Fermi--Dirac statistics:
+\[
+f(E)=\frac{1}{1+\exp((E-\mu)/(k_B T))}.
+\]
+For nondegenerate semiconductors,
+\[
+n\approx N_C \exp\left(-\frac{E_C-E_F}{k_B T}\right),
+\qquad
+p\approx N_V \exp\left(-\frac{E_F-E_V}{k_B T}\right).
+\]
+These formulas explain doping, built-in fields, intrinsic concentration, and
+the temperature dependence of conductivity.
+
+\subsection{Semiconductor Electrostatics}
+Electrostatic potential in a device obeys Poisson's equation
+\[
+\nabla\cdot(\varepsilon \nabla \phi)
+=
+-q\left(p-n+N_D^+-N_A^-\right).
+\]
+This equation couples geometry and doping to the carrier distributions. It is
+the backbone for pn junctions, MOS capacitors, and transistor channel models.
+
+\section{Transport Theory}
+\subsection{Current Laws}
+Carrier transport combines drift and diffusion:
+\[
+\mathbf{J}_n=q\mu_n n \mathbf{E}+q D_n \nabla n,
+\qquad
+\mathbf{J}_p=q\mu_p p \mathbf{E}-q D_p \nabla p.
+\]
+Charge conservation requires
+\[
+\pdv{n}{t}
+=
+\frac{1}{q}\nabla\cdot \mathbf{J}_n
++G-R,
+\qquad
+\pdv{p}{t}
+=
+-\frac{1}{q}\nabla\cdot \mathbf{J}_p
++G-R.
+\]
+Together with Poisson's equation, these form the drift--diffusion model used
+throughout semiconductor engineering.
+
+\subsection{Einstein Relation and Limits}
+In thermal equilibrium,
+\[
+\frac{D_n}{\mu_n}=\frac{D_p}{\mu_p}=\frac{k_B T}{q}.
+\]
+This relation ties random microscopic motion to driven transport. More refined
+theories replace drift--diffusion by Boltzmann transport, hydrodynamic models,
+or nonequilibrium Green's functions when scattering, quantum confinement, or
+ballistic effects dominate.
+
+\section{Device Equations}
+\subsection{pn Junctions}
+The built-in potential of a pn junction is
+\[
+V_{\mathrm{bi}}
+=
+\frac{k_B T}{q}
+\log\left(
+\frac{N_A N_D}{n_i^2}
+\right).
+\]
+Under ideal assumptions, the diode current law is
+\[
+\boxed{
+I=I_S\left(\ee^{qV/(k_B T)}-1\right).
+}
+\]
+This equation condenses electrostatics, minority carrier diffusion, and
+boundary conditions into a single engineering law.
+
+\subsection{Bipolar Junction Transistors}
+A BJT turns exponential injection at two junctions into gain. In active mode,
+\[
+I_C\approx I_S \ee^{V_{BE}/V_T},
+\qquad
+I_C=\beta I_B.
+\]
+The device works because transport through the thin base is controlled so that
+most injected carriers reach the collector instead of recombining.
+
+\subsection{MOS Capacitors and MOSFETs}
+MOS theory begins with gate electrostatics and surface potential. In long
+channel form, the saturation-region drain current is modeled by
+\[
+\boxed{
+I_D
+=
+\frac12 \mu_n C_{\mathrm{ox}}\frac{W}{L}(V_{GS}-V_T)^2
+}
+\]
+up to channel-length modulation and other corrections. This compact law sits on
+top of Poisson's equation, inversion charge, and gradual-channel
+approximations.
+
+\subsection{Optoelectronic Devices}
+Photodiodes, LEDs, and lasers inherit the same carrier and optical physics.
+Photocurrent is tied to absorbed photon flux, while stimulated emission and
+cavity feedback produce laser action. A minimal rate-equation model is
+\[
+\dv{N}{t}
+=
+\frac{I}{qV}
+-\frac{N}{\tau_n}
+-G(N)S,
+\qquad
+\dv{S}{t}
+=
+\Gamma G(N)S
+-\frac{S}{\tau_p}
++\beta_{\mathrm{sp}}\frac{N}{\tau_n}.
+\]
+These equations connect recombination physics to optical output power and
+modulation response.
+
+\section{Signals, Systems, and Circuit Abstractions}
+\subsection{Linear Systems}
+Once devices are abstracted into ports and small-signal parameters, electrical
+engineering re-enters the language of systems:
+\[
+y(t)=\int_{-\infty}^{\infty} h(\tau)x(t-\tau)\,d\tau,
+\qquad
+Y(\omega)=H(\omega)X(\omega).
+\]
+Transfer functions, poles, and zeros summarize dynamics that may have started
+from fields, carriers, and material excitations.
+
+\subsection{Noise and Fluctuations}
+Thermal noise power in a resistor is
+\[
+\overline{v_n^2}=4 k_B T R \Delta f.
+\]
+Shot noise, generation--recombination noise, and phase noise likewise emerge as
+fluctuation signatures of underlying microscopic randomness. This closes the
+loop between statistical mechanics and engineering measurements.
+
+\section{Unified View}
+Across materials, semiconductors, optics, and circuits, the common structure is
+\[
+\boxed{
+\begin{aligned}
+&\text{microscopic Hamiltonian},\\
+&\text{fields and carriers},\\
+&\text{symmetries and constitutive laws},\\
+&\text{statistical and quantum states},\\
+&\text{effective bands and interactions},\\
+&\text{transport equations},\\
+&\text{device laws},\\
+&\text{system-level transfer and noise models.}
+\end{aligned}
+}
+\]
+That hierarchy is what turns electrical engineering into more than component
+memorization: it becomes a coherent chain from matter and fields to devices,
+circuits, and measurable signals.
 
 \end{document}
